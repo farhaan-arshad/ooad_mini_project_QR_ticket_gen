@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="/">QR Ticketing</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/events/new">Create Event</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tickets">Generate Tickets</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/manage">Manage</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-5 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted mb-1">Data overview</p>
+            <h2 class="h4 mb-0">Manage records</h2>
+        </div>
+        <a class="btn btn-ghost" href="/">Back</a>
+    </div>
+
+    <div class="panel p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <p class="text-muted mb-1">Events & Tickets</p>
+                <h3 class="h6 mb-0">Everything in one view</h3>
+            </div>
+            <span class="chip" th:text="${events != null ? events.size() + ' events' : '0 events'}">0 events</span>
+        </div>
+
+        <div th:if="${events == null or events.isEmpty()}" class="empty">No events yet. Create one to start generating tickets.</div>
+
+        <div th:unless="${events == null or events.isEmpty()}" class="list-group gap-3">
+            <div class="list-group-item event-block" th:each="event : ${events}" th:with="ticketsForEvent=${ticketsByEvent != null ? ticketsByEvent[event.id] : null}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                    <div class="d-flex flex-column">
+                        <strong class="event-title" th:text="${event.name}">Event</strong>
+                        <div class="text-muted small" th:text="${event.ticketPrefix != null ? event.ticketPrefix : 'TKT'}">TKT</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="chip" th:text="${ticketsForEvent != null ? ticketsForEvent.size() + ' tickets' : '0 tickets'}">0 tickets</span>
+                        <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="collapse" th:attr="data-bs-target='#tickets-' + ${event.id}" aria-expanded="false">Toggle tickets</button>
+                        <form th:action="@{'/events/' + ${event.id} + '/delete'}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:id="${'tickets-' + event.id}" class="collapse show">
+                    <div th:if="${ticketsForEvent == null or ticketsForEvent.isEmpty()}" class="text-muted small">No tickets for this event.</div>
+
+                    <div th:unless="${ticketsForEvent == null or ticketsForEvent.isEmpty()}" class="ticket-grid">
+                        <div th:each="ticket : ${ticketsForEvent}" class="ticket-card">
+                            <div class="ticket-header">
+                                <span class="ticket-number" th:text="${ticket.ticketNumber}"></span>
+                                <small class="text-muted" th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy HH:mm')}" aria-label="Created at"></small>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between gap-3">
+                                <img th:if="${ticket.qrCodeData != null}" th:src="${ticket.qrCodeData}" alt="QR Code" class="qr-thumb qr-thumb-lg">
+                                <span th:unless="${ticket.qrCodeData != null}" class="text-muted small">No QR</span>
+                                <form th:action="@{'/tickets/' + ${ticket.id} + '/delete'}" method="post" class="ms-auto">
+                                    <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="py-4 text-center text-muted">
+    <small>© 2026 QR Ticketing System</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

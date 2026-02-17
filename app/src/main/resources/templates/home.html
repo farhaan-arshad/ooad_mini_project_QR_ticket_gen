@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-one QR Ticketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="/">QR Ticketing</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/events/new">Create Event</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tickets">Generate Tickets</a></li>
+                <li class="nav-item"><a class="nav-link" href="/manage">Manage</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="container">
+        <div class="pill mb-3">All-in-one QR ticketing</div>
+        <h1>All-in-one QR ticketing</h1>
+        <p>Set up events, generate scannable tickets, and keep your attendees organized with a sleek dark workspace.</p>
+        <div class="d-flex justify-content-center gap-3 mt-3 flex-wrap">
+            <a class="btn btn-primary" href="/events/new">Create an Event</a>
+            <a class="btn btn-ghost" href="/tickets">Generate Tickets</a>
+        </div>
+    </div>
+</header>
+
+<main class="container py-5 flex-grow-1">
+    <div th:if="${message}" class="alert mb-4" th:classappend=" ${'alert-' + (messageType != null ? messageType : 'info')}">
+        <span th:text="${message}">Message</span>
+    </div>
+
+    <section class="panel p-4 mb-5">
+        <div class="section-heading">
+            <div>
+                <p class="text-muted mb-1">Events overview</p>
+                <h2 class="h4 mb-0">Upcoming events</h2>
+            </div>
+            <a class="btn btn-outline-primary" href="/events/new">New Event</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(events)}" class="empty">
+            <h3 class="h6 mb-2">No events yet</h3>
+            <p class="mb-3">Create your first event to start issuing tickets.</p>
+            <a class="btn btn-primary" href="/events/new">Create the first event</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(events)}">
+            <div class="col-md-6 col-lg-4" th:each="event : ${events}">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="chip" th:text="${#temporals.format(event.date, 'dd MMM yyyy')}">01 Jan 2026</span>
+                            <span class="badge-soft" th:text="${event.ticketPrefix != null ? event.ticketPrefix : 'TKT'}">TKT</span>
+                        </div>
+                        <h5 class="mb-1" th:text="${event.name}">Event Name</h5>
+                        <p class="text-muted small mb-1" th:text="${event.location}">Location</p>
+                        <p class="text-muted small flex-grow-1" th:text="${event.description}">Description</p>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{'/tickets'(eventId=${event.id})}">Generate tickets</a>
+                        <a class="btn btn-sm btn-ghost" th:href="@{'/manage'}">Manage</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="py-4 text-center text-muted">
+    <small>© 2026 QR Ticketing System</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
