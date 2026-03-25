@@ -11,14 +11,33 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * REST API Controller - Handles all HTTP requests
- * Combines Event and Ticket endpoints in one file for simplicity
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * API CONTROLLER - Presentation Layer
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * 📌 SERVICE LAYER PATTERN IN ACTION:
+ *    - This controller ONLY handles HTTP requests and responses
+ *    - ALL business logic is delegated to MainService (see service/ module)
+ *    - This clear separation makes code maintainable and reusable
+ * 
+ * 📌 MODULE PATTERN:
+ *    - Controller module uses service module (dependency injection)
+ *    - Service module uses repository & model modules
+ *    - Each module only knows about its dependencies, not its dependents
+ * 
+ * 📌 EXAMPLE: When POST /api/tickets/{eventId} is called:
+ *    1. Controller receives HTTP request
+ *    2. Delegates to mainService.generateTicket()
+ *    3. Service generates ticket, QR code, and notifies observers
+ *    4. Controller returns HTTP response
+ * ═══════════════════════════════════════════════════════════════════════════════
  */
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping("/api") // prefix API routes to avoid collision with MVC views
 public class ApiController {
 
+    // ✓ SERVICE LAYER: Injected service handles all business logic
     @Autowired
     private MainService mainService;
 

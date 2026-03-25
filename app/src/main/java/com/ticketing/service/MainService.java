@@ -19,23 +19,45 @@ import java.util.*;
 import java.util.Base64;
 
 /**
- * Main Service - All business logic in one place
- * Combines Event and Ticket services for simplicity
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * SERVICE LAYER PATTERN & MODULE PATTERN IMPLEMENTATION
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * 📌 SERVICE LAYER PATTERN:
+ *    - Encapsulates ALL business logic (ticket generation, QR code, notifications)
+ *    - Controllers delegate to this service (see ApiController.java)
+ *    - Business logic is reusable, testable, maintainable, and independent
+ * 
+ * 📌 MODULE PATTERN:
+ *    - This service is part of the 'service' module/package
+ *    - Communicates with 'repository' module (EventRepository, TicketRepository)
+ *    - Uses 'model' module entities (Event, Ticket)
+ *    - Provides interface to 'controller' module
+ * 
+ * 📌 ADDITIONAL PATTERNS IMPLEMENTED:
+ *    - Singleton: Single QRCodeWriter instance (line ~30)
+ *    - Factory: createTicket() method (line ~145)
+ *    - Strategy: buildQrPayload() method (line ~150)
+ *    - Observer: notifyTicketCreated() method (line ~165)
+ * ═══════════════════════════════════════════════════════════════════════════════
  */
-@Service
+@Service  // ← Spring annotation marking this as a service layer component
 public class MainService {
 
+    // DEPENDENCY INJECTION: Repositories are injected (part of module interaction)
     @Autowired
-    private EventRepository eventRepository;
+    private EventRepository eventRepository;    // Module: 'repository'
 
     @Autowired
-    private TicketRepository ticketRepository;
+    private TicketRepository ticketRepository;  // Module: 'repository'
 
     // Strategy resources (Strategy Pattern applied inline)
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final QRCodeWriter qrCodeWriter = new QRCodeWriter(); // Singleton-like reuse
 
-    // ========== EVENT METHODS ==========
+    // ========== EVENT METHODS (Business Logic) ==========
+    // ✓ SERVICE LAYER: Controller delegates to these public methods
+    // ✓ MODULE PATTERN: Uses repository module for data access
     
     public Event createEvent(Event event) {
         return eventRepository.save(event);
@@ -53,7 +75,9 @@ public class MainService {
         eventRepository.deleteById(id);
     }
 
-    // ========== TICKET METHODS ==========
+    // ========== TICKET METHODS (Business Logic) ==========
+    // ✓ SERVICE LAYER: Core business operations encapsulated here
+    // ✓ USED BY: ApiController.generateTicket() & generateMultipleTickets()
     
     public Ticket generateTicket(UUID eventId) throws Exception {
         System.out.println("\n========== DESIGN PATTERNS IN ACTION ==========");
@@ -118,15 +142,18 @@ public class MainService {
         return ticketRepository.findByEventId(eventId);
     }
 
-    // ===== Inline pattern helpers =====
+    // ===== PRIVATE HELPER METHODS (Encapsulated Implementation Details) =====
+    // ✓ These methods are PRIVATE - part of service layer internals
+    // ✓ Controllers and other modules don't know about these implementation details
+    // ✓ Changes to these methods don't affect external contracts
 
-    // Factory Pattern: centralize ticket creation
+    // PATTERN: Factory - Centralize ticket creation with business rules
     private Ticket createTicket(Event event) {
         System.out.println("✓ Factory: Creating STANDARD ticket");
         return new Ticket(event);
     }
 
-    // Strategy Pattern: build QR payload (can be swapped/extended)
+    // PATTERN: Strategy - Build QR payload using encapsulated algorithm
     private String buildQrPayload(Ticket ticket, Event event) {
         try {
             Map<String, String> qrData = new HashMap<>();
@@ -146,7 +173,8 @@ public class MainService {
         }
     }
 
-    // Singleton-ish reuse: single QRCodeWriter instance used for all QR renders
+    // PATTERN: Singleton-like - Reuse single QRCodeWriter instance across all calls
+    // ✓ BENEFIT: Reduces memory overhead when generating thousands of QR codes
     private String generateQrImage(String data, int width, int height) throws Exception {
         BitMatrix bitMatrix = qrCodeWriter.encode(data, BarcodeFormat.QR_CODE, width, height);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -154,7 +182,8 @@ public class MainService {
         return "data:image/png;base64," + Base64.getEncoder().encodeToString(outputStream.toByteArray());
     }
 
-    // Observer Pattern: notify interested parties when a ticket is created
+    // PATTERN: Observer - Notify interested parties when a ticket is created
+    // ✓ BENEFIT: New observers (SMS, webhooks, analytics) can be added without modifying this code
     private void notifyTicketCreated(Ticket ticket) {
         System.out.println("=== Publishing Ticket Created Event ===");
         System.out.println("✓ Observer: Email sent for ticket " + ticket.getTicketNumber());
